@@ -4,14 +4,26 @@ const userSchema = new mongoose.Schema({
   username: {
     type: String,
     required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 15,
+  },
+  normalizedUsername: {
+    type: String,
+    required: true,
     unique: true,
     trim: true,
-    minlength: 3,
-    maxlength: 15,
   },
   color: {
     type: String,
     required: true,
+  },
+  avatar: {
+    initials: { type: String, required: true },
+    suitColor: { type: String, required: true },
+    skinColor: { type: String, required: true },
+    visorColor: { type: String, required: true },
+    accentColor: { type: String, required: true },
   },
   position: {
     x: { type: Number, default: 0 },
@@ -35,6 +47,7 @@ const userSchema = new mongoose.Schema({
 
 userSchema.index({ isOnline: 1 });
 userSchema.index({ socketId: 1 });
+userSchema.index({ normalizedUsername: 1 }, { unique: true });
 
 const User = mongoose.model('User', userSchema);
 export default User;

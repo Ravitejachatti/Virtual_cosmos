@@ -5,6 +5,7 @@
 import * as PIXI from 'pixi.js';
 import { PLAYER_SPEED, PLAYER_RADIUS, WORLD_WIDTH, WORLD_HEIGHT, PROXIMITY_ENTER_RADIUS } from '../utils/constants.js';
 import { clamp, hexToNumber } from '../utils/helpers.js';
+import { getAvatarData } from '../utils/avatar.js';
 
 class Player {
   constructor(userData) {
@@ -12,6 +13,7 @@ class Player {
     this.username = userData.username;
     this.color = userData.color;
     this.colorNum = hexToNumber(this.color);
+    this.avatarData = getAvatarData(userData);
     this.speed = PLAYER_SPEED;
     this.radius = PLAYER_RADIUS;
 
@@ -40,18 +42,39 @@ class Player {
     this.glow.fill({ color: this.colorNum, alpha: 0.15 });
     this.container.addChild(this.glow);
 
-    // Main avatar circle
-    this.avatar = new PIXI.Graphics();
-    this.avatar.circle(0, 0, this.radius);
-    this.avatar.fill({ color: this.colorNum, alpha: 1 });
-    this.avatar.stroke({ color: 0xffffff, width: 2, alpha: 0.3 });
-    this.container.addChild(this.avatar);
+    this.shadow = new PIXI.Graphics();
+    this.shadow.ellipse(0, this.radius + 8, this.radius * 0.85, this.radius * 0.35);
+    this.shadow.fill({ color: 0x000000, alpha: 0.18 });
+    this.container.addChild(this.shadow);
 
-    // Inner highlight (for depth)
-    this.highlight = new PIXI.Graphics();
-    this.highlight.circle(-4, -5, this.radius * 0.4);
-    this.highlight.fill({ color: 0xffffff, alpha: 0.2 });
-    this.container.addChild(this.highlight);
+    this.backpack = new PIXI.Graphics();
+    this.backpack.rect(-this.radius - 3, -4, 8, 20);
+    this.backpack.fill({ color: hexToNumber(this.avatarData.accentColor), alpha: 0.85 });
+    this.backpack.stroke({ color: 0xffffff, width: 1, alpha: 0.2 });
+    this.container.addChild(this.backpack);
+
+    this.body = new PIXI.Graphics();
+    this.body.ellipse(0, 8, this.radius * 0.82, this.radius * 0.95);
+    this.body.fill({ color: this.colorNum, alpha: 1 });
+    this.body.stroke({ color: hexToNumber(this.avatarData.accentColor), width: 2, alpha: 0.55 });
+    this.container.addChild(this.body);
+
+    this.head = new PIXI.Graphics();
+    this.head.circle(0, -this.radius + 2, this.radius * 0.62);
+    this.head.fill({ color: hexToNumber(this.avatarData.skinColor), alpha: 1 });
+    this.head.stroke({ color: 0xffffff, width: 1.2, alpha: 0.18 });
+    this.container.addChild(this.head);
+
+    this.visor = new PIXI.Graphics();
+    this.visor.ellipse(0, -this.radius + 2, this.radius * 0.43, this.radius * 0.24);
+    this.visor.fill({ color: hexToNumber(this.avatarData.visorColor), alpha: 0.95 });
+    this.visor.stroke({ color: hexToNumber(this.avatarData.accentColor), width: 1.2, alpha: 0.65 });
+    this.container.addChild(this.visor);
+
+    this.badge = new PIXI.Graphics();
+    this.badge.circle(this.radius * 0.2, 8, this.radius * 0.15);
+    this.badge.fill({ color: hexToNumber(this.avatarData.accentColor), alpha: 1 });
+    this.container.addChild(this.badge);
 
     // Username label
     this.nameTag = new PIXI.Text({
@@ -121,6 +144,7 @@ class Player {
   animateGlow(time) {
     const pulse = 0.12 + Math.sin(time * 2) * 0.05;
     this.glow.alpha = pulse;
+    this.visor.alpha = 0.92 + Math.sin(time * 2.2) * 0.05;
   }
 
   setPosition(x, y) {

@@ -70,7 +70,8 @@ export default function MiniMap() {
             style={{
               left: `${player.position.x * SCALE_X}px`,
               top: `${player.position.y * SCALE_Y}px`,
-              background: player.color,
+              background: `radial-gradient(circle at 35% 35%, ${player.avatar?.accentColor || '#ffffff'} 0%, ${player.color} 75%)`,
+              border: `1px solid ${player.avatar?.visorColor || 'rgba(255,255,255,0.7)'}`,
               boxShadow: isConn ? `0 0 6px ${player.color}` : 'none',
               opacity: isConn ? 1 : 0.6,
             }}
@@ -99,7 +100,8 @@ export default function MiniMap() {
               top: `${localUser.position.y * SCALE_Y}px`,
               width: '8px',
               height: '8px',
-              background: localUser.color,
+              background: `radial-gradient(circle at 35% 35%, ${localUser.avatar?.accentColor || '#ffffff'} 0%, ${localUser.color} 75%)`,
+              border: `1px solid ${localUser.avatar?.visorColor || 'rgba(255,255,255,0.7)'}`,
               boxShadow: `0 0 8px ${localUser.color}`,
               zIndex: 2,
             }}

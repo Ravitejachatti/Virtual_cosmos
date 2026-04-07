@@ -1,5 +1,6 @@
 import useGameStore from '../store/useGameStore';
 import { distance } from '../utils/helpers';
+import UserAvatar from './UserAvatar';
 
 export default function UserList() {
   const localUser = useGameStore((s) => s.localUser);
@@ -101,10 +102,7 @@ export default function UserList() {
           borderRadius: 'var(--radius-sm)',
           marginBottom: '8px',
         }}>
-          <div className="user-dot" style={{
-            background: localUser.color,
-            boxShadow: `0 0 8px ${localUser.color}`,
-          }} />
+          <UserAvatar user={localUser} size={36} withGlow />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '0.83rem', fontWeight: '600' }}>
               {localUser.username}
@@ -140,13 +138,7 @@ export default function UserList() {
           <div key={player.id} className="user-item" style={{
             opacity: isConnected ? 1 : 0.7,
           }}>
-            <div
-              className={`user-dot ${isConnected ? 'connected' : ''}`}
-              style={{
-                background: player.color,
-                color: player.color,
-              }}
-            />
+            <UserAvatar user={player} size={34} withGlow={isConnected} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{
                 fontSize: '0.82rem',

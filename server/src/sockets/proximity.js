@@ -41,14 +41,24 @@ export function handleProximity(socket, io, gameState) {
 
     socket.emit('chat-connected', {
       roomId,
-      partner: { id: targetUser.id, username: targetUser.username, color: targetUser.color },
+      partner: {
+        id: targetUser.id,
+        username: targetUser.username,
+        color: targetUser.color,
+        avatar: targetUser.avatar,
+      },
       participants: roomInfo.participants,
     });
 
     if (targetSocketId) {
       io.to(targetSocketId).emit('chat-connected', {
         roomId,
-        partner: { id: localUser.id, username: localUser.username, color: localUser.color },
+        partner: {
+          id: localUser.id,
+          username: localUser.username,
+          color: localUser.color,
+          avatar: localUser.avatar,
+        },
         participants: roomInfo.participants,
       });
     }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import useChatStore from '../store/useChatStore';
 import { formatTime } from '../utils/helpers';
+import UserAvatar from './UserAvatar';
 
 export default function ChatPanel({ localUserId, socket }) {
   const rooms = useChatStore((s) => s.rooms);
@@ -125,21 +126,15 @@ export default function ChatPanel({ localUserId, socket }) {
           gap: '10px',
           background: 'rgba(0,0,0,0.2)',
         }}>
-          <div style={{
-            width: '28px',
-            height: '28px',
-            borderRadius: '50%',
-            background: activeRoom.partnerColor,
-            boxShadow: `0 0 10px ${activeRoom.partnerColor}40`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.75rem',
-            fontWeight: '700',
-            color: 'white',
-          }}>
-            {activeRoom.partnerName[0].toUpperCase()}
-          </div>
+          <UserAvatar
+            user={{
+              username: activeRoom.partnerName,
+              color: activeRoom.partnerColor,
+              avatar: activeRoom.partnerAvatar,
+            }}
+            size={30}
+            withGlow
+          />
           <div>
             <div style={{ fontWeight: '600', fontSize: '0.85rem' }}>
               {activeRoom.partnerName}

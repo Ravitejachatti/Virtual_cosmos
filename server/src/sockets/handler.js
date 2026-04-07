@@ -13,7 +13,7 @@ export function registerSocketHandlers(io) {
     console.log(`🔌 Socket connected: ${socket.id}`);
 
     // ─── JOIN ───
-    socket.on('join', (data, callback) => {
+    socket.on('join', async (data, callback) => {
       const { username } = data;
 
       if (!username || typeof username !== 'string') {
@@ -30,12 +30,19 @@ export function registerSocketHandlers(io) {
         return callback?.({ error: 'Username is already taken' });
       }
 
-      // Register user
-      const user = gameState.addUser(socket.id, trimmed);
+      let user;
+      try {
+        user = await gameState.addUser(socket.id, trimmed);
+      } catch (error) {
+        console.error('Join failed:', error.message);
+        return callback?.({ error: 'Failed to join the cosmos' });
+      }
+
       const allUsers = gameState.getOtherUsers(socket.id).map(u => ({
         id: u.id,
         username: u.username,
         color: u.color,
+        avatar: u.avatar,
         position: u.position,
       }));
 
@@ -46,6 +53,7 @@ export function registerSocketHandlers(io) {
           id: user.id,
           username: user.username,
           color: user.color,
+          avatar: user.avatar,
           position: user.position,
         },
         users: allUsers,
@@ -57,6 +65,7 @@ export function registerSocketHandlers(io) {
         id: user.id,
         username: user.username,
         color: user.color,
+        avatar: user.avatar,
         position: user.position,
       });
 

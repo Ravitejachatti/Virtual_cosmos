@@ -14,6 +14,7 @@ const useChatStore = create((set) => ({
         partnerId: partnerInfo.id,
         partnerName: partnerInfo.username,
         partnerColor: partnerInfo.color,
+        partnerAvatar: partnerInfo.avatar || null,
         messages: [],
         unread: 0,
       });

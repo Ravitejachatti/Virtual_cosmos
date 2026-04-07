@@ -1,19 +1,14 @@
 /**
  * GameStateManager — In-memory user state management
- * 
- * Primary state lives in-memory for speed (game loop < 16ms).
- * Periodic batch-write to MongoDB for persistence.
  */
 
-const AVATAR_COLORS = [
-  '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
-  '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F',
-  '#BB8FCE', '#85C1E9', '#F1948A', '#82E0AA',
-  '#F0B27A', '#AED6F1', '#D7BDE2', '#A3E4D7',
-];
+import User from '../models/User.js';
+import { isDBConnected } from '../config/db.js';
+import { createAvatarProfile, pickAvatarColor } from '../utils/avatar.js';
 
 const WORLD_WIDTH = 3000;
 const WORLD_HEIGHT = 2000;
+const POSITION_PERSIST_DELAY_MS = 250;
 
 class GameStateManager {
   constructor() {
@@ -21,27 +16,65 @@ class GameStateManager {
     this.users = new Map();
     // Map<odId, socketId> for reverse lookup
     this.userIdToSocket = new Map();
-    this._colorIndex = 0;
+    this.positionPersistTimers = new Map();
+  }
+
+  _createSpawnPosition() {
+    return {
+      x: 400 + Math.random() * (WORLD_WIDTH - 800),
+      y: 300 + Math.random() * (WORLD_HEIGHT - 600),
+    };
   }
 
   /**
    * Register a new user
    */
-  addUser(socketId, username) {
-    const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    const color = AVATAR_COLORS[this._colorIndex % AVATAR_COLORS.length];
-    this._colorIndex++;
+  async addUser(socketId, username) {
+    const trimmed = username.trim();
+    const normalizedUsername = trimmed.toLowerCase();
+    const fallbackPosition = this._createSpawnPosition();
+    let userId = `user_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    let color = pickAvatarColor(trimmed);
+    let avatar = createAvatarProfile(trimmed, color);
+    let position = fallbackPosition;
 
-    // Random spawn position (centered area)
-    const x = 400 + Math.random() * (WORLD_WIDTH - 800);
-    const y = 300 + Math.random() * (WORLD_HEIGHT - 600);
+    if (isDBConnected()) {
+      const persistedUser = await User.findOneAndUpdate(
+        { normalizedUsername },
+        {
+          $set: {
+            username: trimmed,
+            normalizedUsername,
+            color,
+            avatar,
+            socketId,
+            isOnline: true,
+            lastSeen: new Date(),
+          },
+          $setOnInsert: {
+            position: fallbackPosition,
+          },
+        },
+        {
+          new: true,
+          upsert: true,
+          runValidators: true,
+        }
+      );
+
+      userId = persistedUser._id.toString();
+      color = persistedUser.color;
+      avatar = persistedUser.avatar;
+      position = persistedUser.position;
+    }
 
     const user = {
       id: userId,
       socketId,
-      username,
+      username: trimmed,
       color,
-      position: { x, y },
+      avatar,
+      position: { x: position.x, y: position.y },
       joinedAt: Date.now(),
     };
 
@@ -57,10 +90,51 @@ class GameStateManager {
   removeUser(socketId) {
     const user = this.users.get(socketId);
     if (user) {
+      const persistTimer = this.positionPersistTimers.get(socketId);
+      if (persistTimer) {
+        clearTimeout(persistTimer);
+        this.positionPersistTimers.delete(socketId);
+      }
+
       this.userIdToSocket.delete(user.id);
       this.users.delete(socketId);
+
+      if (isDBConnected()) {
+        User.findByIdAndUpdate(user.id, {
+          $set: {
+            position: user.position,
+            socketId: null,
+            isOnline: false,
+            lastSeen: new Date(),
+          },
+        }).catch((err) => {
+          console.error('Failed to persist disconnect:', err.message);
+        });
+      }
     }
     return user;
+  }
+
+  _schedulePositionPersist(socketId, user) {
+    if (!isDBConnected()) return;
+
+    const existingTimer = this.positionPersistTimers.get(socketId);
+    if (existingTimer) clearTimeout(existingTimer);
+
+    const timer = setTimeout(() => {
+      User.findByIdAndUpdate(user.id, {
+        $set: {
+          position: user.position,
+          lastSeen: new Date(),
+        },
+      }).catch((err) => {
+        console.error('Failed to persist position:', err.message);
+      }).finally(() => {
+        this.positionPersistTimers.delete(socketId);
+      });
+    }, POSITION_PERSIST_DELAY_MS);
+
+    this.positionPersistTimers.set(socketId, timer);
   }
 
   /**
@@ -72,6 +146,7 @@ class GameStateManager {
       // Clamp to world boundaries
       user.position.x = Math.max(30, Math.min(WORLD_WIDTH - 30, x));
       user.position.y = Math.max(30, Math.min(WORLD_HEIGHT - 30, y));
+      this._schedulePositionPersist(socketId, user);
     }
     return user;
   }
