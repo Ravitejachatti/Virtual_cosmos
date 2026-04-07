@@ -1,5 +1,6 @@
 import useGameStore from '../store/useGameStore';
 import { WORLD_WIDTH, WORLD_HEIGHT } from '../utils/constants';
+import { SPACE_LOCATIONS } from '../utils/spaceLocations.js';
 
 const MINIMAP_WIDTH = 200;
 const MINIMAP_HEIGHT = Math.round(MINIMAP_WIDTH * (WORLD_HEIGHT / WORLD_WIDTH));
@@ -59,6 +60,31 @@ export default function MiniMap() {
           />
         ))}
       </svg>
+
+      {SPACE_LOCATIONS.map((location) => (
+        <div
+          key={location.id}
+          style={{
+            position: 'absolute',
+            left: `${location.x * SCALE_X}px`,
+            top: `${location.y * SCALE_Y}px`,
+            transform: 'translate(-50%, -50%)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '2px',
+            pointerEvents: 'none',
+          }}
+        >
+          <div style={{
+            width: '7px',
+            height: '7px',
+            borderRadius: '50%',
+            background: `#${location.color.toString(16).padStart(6, '0')}`,
+            boxShadow: `0 0 8px #${location.color.toString(16).padStart(6, '0')}`,
+          }} />
+        </div>
+      ))}
 
       {/* Remote players */}
       {Array.from(remotePlayers.values()).map((player) => {

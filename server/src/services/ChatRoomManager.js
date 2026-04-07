@@ -102,11 +102,12 @@ class ChatRoomManager {
   /**
    * Store a chat message
    */
-  async storeMessage(roomId, senderId, senderName, content) {
+  async storeMessage(roomId, senderId, senderName, senderColor, content) {
     const message = {
       roomId,
       senderId,
       senderName,
+      senderColor,
       content,
       timestamp: Date.now(),
     };
@@ -121,6 +122,30 @@ class ChatRoomManager {
     }
 
     return message;
+  }
+
+  async getRecentMessages(roomId, limit = 50) {
+    if (!isDBConnected()) return [];
+
+    try {
+      const messages = await Message.find({ roomId })
+        .sort({ timestamp: -1 })
+        .limit(limit)
+        .lean();
+
+      return messages.reverse().map((message) => ({
+        senderId: message.senderId,
+        senderName: message.senderName,
+        senderColor: message.senderColor || null,
+        content: message.content,
+        timestamp: message.timestamp instanceof Date
+          ? message.timestamp.getTime()
+          : new Date(message.timestamp).getTime(),
+      }));
+    } catch (err) {
+      console.error('Failed to load room history:', err.message);
+      return [];
+    }
   }
 
   /**

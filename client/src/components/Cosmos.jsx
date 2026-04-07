@@ -7,6 +7,7 @@ import ChatPanel from './ChatPanel';
 import UserList from './UserList';
 import MiniMap from './MiniMap';
 import Notification from './Notification';
+import { getCurrentLocation } from '../utils/spaceLocations.js';
 
 export default function Cosmos() {
   const canvasRef = useRef(null);
@@ -21,6 +22,9 @@ export default function Cosmos() {
   const onlineCount = useGameStore((s) => s.onlineCount);
   const activeConnectionsCount = useGameStore((s) => s.connectedUsers.size);
   const activeRoomsCount = useChatStore((s) => s.rooms.size);
+  const currentLocation = localUser?.position
+    ? getCurrentLocation(localUser.position.x, localUser.position.y)
+    : null;
 
   // Initialize engine and socket listeners
   useEffect(() => {
@@ -180,7 +184,7 @@ export default function Cosmos() {
 
     const handleChatConnected = (data) => {
       if (!isActive) return;
-      addRoom(data.roomId, data.partner);
+      addRoom(data.roomId, data.partner, data.messages || []);
     };
 
     const handleChatDisconnected = (data) => {
@@ -306,6 +310,14 @@ export default function Cosmos() {
         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
           ({Math.round(localUser?.position?.x || 0)}, {Math.round(localUser?.position?.y || 0)})
         </div>
+        {currentLocation && (
+          <>
+            <div style={{ width: '1px', height: '16px', background: 'var(--border-subtle)' }} />
+            <div style={{ fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>
+              {currentLocation.name}
+            </div>
+          </>
+        )}
       </div>
 
       <div style={{

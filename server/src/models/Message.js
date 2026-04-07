@@ -14,6 +14,10 @@ const messageSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  senderColor: {
+    type: String,
+    default: null,
+  },
   content: {
     type: String,
     required: true,

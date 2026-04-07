@@ -4,6 +4,7 @@
 
 import * as PIXI from 'pixi.js';
 import { WORLD_WIDTH, WORLD_HEIGHT, NEBULA_CONFIGS } from '../utils/constants.js';
+import { SPACE_LOCATIONS } from '../utils/spaceLocations.js';
 
 class WorldMap {
   constructor() {
@@ -11,6 +12,7 @@ class WorldMap {
     this._buildBackground();
     this._buildGrid();
     this._buildNebulae();
+    this._buildLocations();
     this._buildBoundary();
     this._buildStars();
   }
@@ -74,6 +76,61 @@ class WorldMap {
     border.stroke({ color: 0x00d2ff, width: 2, alpha: 0.5 });
 
     this.container.addChild(border);
+  }
+
+  _buildLocations() {
+    for (const location of SPACE_LOCATIONS) {
+      const zone = new PIXI.Graphics();
+      zone.circle(location.x, location.y, location.radius);
+      zone.fill({ color: location.color, alpha: 0.035 });
+      zone.stroke({ color: location.color, width: 1.5, alpha: 0.18 });
+      this.container.addChild(zone);
+
+      const beacon = new PIXI.Graphics();
+      beacon.circle(location.x, location.y, 10);
+      beacon.fill({ color: location.color, alpha: 0.85 });
+      beacon.stroke({ color: 0xffffff, width: 1.4, alpha: 0.25 });
+      beacon.circle(location.x, location.y, 22);
+      beacon.stroke({ color: location.color, width: 1, alpha: 0.12 });
+      this.container.addChild(beacon);
+
+      const label = new PIXI.Text({
+        text: location.name,
+        style: {
+          fontFamily: 'Orbitron, Inter, sans-serif',
+          fontSize: 15,
+          fontWeight: '700',
+          fill: 0xe8f7ff,
+          dropShadow: true,
+          dropShadowColor: 0x000000,
+          dropShadowBlur: 6,
+          dropShadowDistance: 0,
+          dropShadowAlpha: 0.9,
+        },
+      });
+      label.anchor.set(0.5, 1);
+      label.x = location.x;
+      label.y = location.y - location.radius - 8;
+      this.container.addChild(label);
+
+      const subtitle = new PIXI.Text({
+        text: location.description,
+        style: {
+          fontFamily: 'Inter, sans-serif',
+          fontSize: 11,
+          fill: 0x8ea8b8,
+          dropShadow: true,
+          dropShadowColor: 0x000000,
+          dropShadowBlur: 4,
+          dropShadowDistance: 0,
+          dropShadowAlpha: 0.8,
+        },
+      });
+      subtitle.anchor.set(0.5, 1);
+      subtitle.x = location.x;
+      subtitle.y = label.y + 16;
+      this.container.addChild(subtitle);
+    }
   }
 
   _buildStars() {

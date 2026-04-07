@@ -26,6 +26,7 @@ export function handleChat(socket, io, gameState) {
       roomId,
       user.id,
       user.username,
+      user.color,
       trimmed
     );
 

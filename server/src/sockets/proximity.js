@@ -7,7 +7,7 @@ import chatRoomManager from '../services/ChatRoomManager.js';
 const PROXIMITY_RADIUS = 170; // Server-side verification radius (slightly larger for tolerance)
 
 export function handleProximity(socket, io, gameState) {
-  socket.on('proximity-enter', (data) => {
+  socket.on('proximity-enter', async (data) => {
     const { targetUserId } = data;
     if (!targetUserId) return;
 
@@ -38,6 +38,7 @@ export function handleProximity(socket, io, gameState) {
 
     // Notify both users
     const roomInfo = chatRoomManager.getRoomInfo(roomId);
+    const messages = await chatRoomManager.getRecentMessages(roomId);
 
     socket.emit('chat-connected', {
       roomId,
@@ -48,6 +49,7 @@ export function handleProximity(socket, io, gameState) {
         avatar: targetUser.avatar,
       },
       participants: roomInfo.participants,
+      messages,
     });
 
     if (targetSocketId) {
@@ -60,6 +62,7 @@ export function handleProximity(socket, io, gameState) {
           avatar: localUser.avatar,
         },
         participants: roomInfo.participants,
+        messages,
       });
     }
   });

@@ -7,7 +7,7 @@ const useChatStore = create((set) => ({
   activeRoomId: null,
 
   // ─── Actions ───
-  addRoom: (roomId, partnerInfo) => set((state) => {
+  addRoom: (roomId, partnerInfo, initialMessages = []) => set((state) => {
     const newRooms = new Map(state.rooms);
     if (!newRooms.has(roomId)) {
       newRooms.set(roomId, {
@@ -15,8 +15,18 @@ const useChatStore = create((set) => ({
         partnerName: partnerInfo.username,
         partnerColor: partnerInfo.color,
         partnerAvatar: partnerInfo.avatar || null,
-        messages: [],
+        messages: initialMessages,
         unread: 0,
+      });
+    } else {
+      const existingRoom = newRooms.get(roomId);
+      newRooms.set(roomId, {
+        ...existingRoom,
+        partnerId: partnerInfo.id,
+        partnerName: partnerInfo.username,
+        partnerColor: partnerInfo.color,
+        partnerAvatar: partnerInfo.avatar || null,
+        messages: initialMessages.length > 0 ? initialMessages : existingRoom.messages,
       });
     }
     // Auto-activate the first room
