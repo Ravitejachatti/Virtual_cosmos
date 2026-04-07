@@ -19,6 +19,7 @@ export default function Landing({ onJoin }) {
   const [isConnecting, setIsConnecting] = useState(false);
   const [stars] = useState(() => createStars());
   const onlineCount = useGameStore((s) => s.onlineCount);
+  const isConnected = useGameStore((s) => s.isConnected);
 
   // Listen for online count updates even before joining
   useEffect(() => {
@@ -156,6 +157,29 @@ export default function Landing({ onJoin }) {
           <br />
           Move close to chat. Move away to disconnect.
         </p>
+
+        <div style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          marginBottom: '24px',
+          padding: '8px 12px',
+          borderRadius: '999px',
+          border: `1px solid ${isConnected ? 'rgba(0,230,118,0.25)' : 'rgba(255,82,82,0.25)'}`,
+          background: isConnected ? 'rgba(0,230,118,0.08)' : 'rgba(255,82,82,0.08)',
+          color: isConnected ? 'var(--accent-green)' : '#ff8a80',
+          fontSize: '0.8rem',
+          fontWeight: '600',
+        }}>
+          <span style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: isConnected ? 'var(--accent-green)' : '#ff5252',
+            boxShadow: `0 0 8px ${isConnected ? 'var(--accent-green)' : '#ff5252'}`,
+          }} />
+          {isConnected ? 'Server connected' : 'Server unavailable'}
+        </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ marginBottom: '24px' }}>

@@ -1,62 +1,78 @@
-# 🌌 Virtual Cosmos
+# Virtual Cosmos
 
-A 2D virtual environment where users move around and interact in real time based on proximity. When users come close → chat connects. When users move away → chat disconnects.
+Virtual Cosmos is a 2D real-time multiplayer environment where users move through a shared space and automatically connect to chat when they enter one another's proximity radius.
 
-![Tech Stack](https://img.shields.io/badge/React-18-blue) ![Tech Stack](https://img.shields.io/badge/PixiJS-8-green) ![Tech Stack](https://img.shields.io/badge/Socket.IO-4-black) ![Tech Stack](https://img.shields.io/badge/Node.js-Express-brightgreen) ![Tech Stack](https://img.shields.io/badge/MongoDB-Mongoose-darkgreen)
+This project was built for a proximity-based interaction assignment focused on frontend rendering, real-time multiplayer logic, backend state handling, and UI/UX clarity.
 
-## ✨ Features
+## Features
 
-- **2D Space Navigation** — Move around a cosmic environment using WASD or Arrow keys
-- **Real-Time Multiplayer** — See other users moving in real time via WebSockets
-- **Proximity Detection** — Automatic connection when users are within radius (with hysteresis)
-- **Chat System** — Text messaging with users in proximity; auto-connect/disconnect
-- **Beautiful UI** — Dark cosmic theme with glassmorphism, animations, and glow effects
-- **Mini-Map** — Overview of the entire cosmos with all player positions
+- Real-time 2D world rendered with PixiJS
+- Keyboard movement with `WASD` and arrow keys
+- Live multiplayer presence using Socket.IO
+- Proximity-based auto connect and disconnect
+- Chat panel that only appears when a connection is active
+- Mini-map, notifications, user list, and system status indicators
+- Graceful MongoDB fallback to in-memory mode when no database is available
 
-## 🏗️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | React 18 + Vite |
-| 2D Rendering | PixiJS v8 |
-| Styling | Tailwind CSS v4 |
-| State Management | Zustand |
+| --- | --- |
+| Frontend | React 19 + Vite |
+| Rendering | PixiJS 8 |
+| Styling | Tailwind CSS 4 + custom CSS |
+| State | Zustand |
 | Backend | Node.js + Express |
-| Real-time | Socket.IO v4 |
-| Database | MongoDB + Mongoose |
+| Real-time | Socket.IO 4 |
+| Persistence | MongoDB + Mongoose (optional) |
 
-## 🚀 Setup & Run
+## Why These Choices
+
+- `React + Vite` keeps the UI iteration loop fast and simple.
+- `PixiJS` is a strong fit for a lightweight 2D multiplayer canvas experience.
+- `Socket.IO` simplifies real-time position sync, room events, and chat messaging.
+- `Zustand` keeps client-side game state small and predictable.
+- `MongoDB` is optional here because the runtime-critical game state is intentionally kept in memory for responsiveness.
+
+## Project Structure
+
+```text
+virtual-cosmos/
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── game/
+│       ├── services/
+│       ├── store/
+│       └── utils/
+├── server/
+│   └── src/
+│       ├── config/
+│       ├── models/
+│       ├── routes/
+│       ├── services/
+│       └── sockets/
+├── ASSIGNMENT_PLAN.md
+└── package.json
+```
+
+## Setup
 
 ### Prerequisites
 
-- Node.js 18+
-- MongoDB (optional — falls back to in-memory mode)
+- Node.js 18 or later
+- npm
+- MongoDB is optional
 
-### Installation
+### Install
 
 ```bash
-# Clone the repo
-git clone <repo-url>
-cd virtual-cosmos
-
-# Install root dependencies
 npm install
-
-# Install all project dependencies
 npm run install:all
 ```
 
-### Running
-
-```bash
-# Start both server and client
-npm run dev
-```
-
-- **Client**: http://localhost:5173
-- **Server**: http://localhost:3001
-
-### Environment Variables
+### Environment
 
 Create `server/.env`:
 
@@ -66,44 +82,64 @@ MONGODB_URI=mongodb://localhost:27017/virtual-cosmos
 CLIENT_URL=http://localhost:5173
 ```
 
-## 🎮 How to Use
+### Run
 
-1. Open the app and enter a username
-2. You spawn in the cosmos — use **WASD** or **Arrow Keys** to move
-3. See other users as colored circles in real time
-4. Move close to another user (within the proximity radius)
-5. A **chat panel** automatically appears — start messaging!
-6. Move away and the chat disconnects
-
-## 📐 Architecture
-
-```
-virtual-cosmos/
-├── client/                    # React + Vite + PixiJS frontend
-│   └── src/
-│       ├── components/        # React UI components
-│       ├── game/              # PixiJS game engine
-│       ├── store/             # Zustand state management
-│       ├── services/          # Socket.IO client
-│       └── utils/             # Constants & helpers
-├── server/                    # Node.js + Express backend
-│   └── src/
-│       ├── config/            # DB & env config
-│       ├── models/            # Mongoose schemas
-│       ├── sockets/           # Socket event handlers
-│       ├── services/          # Game state & chat room managers
-│       └── routes/            # REST API endpoints
-└── package.json               # Root: concurrently scripts
+```bash
+npm run dev
 ```
 
-### Key Design Decisions
+App URLs:
 
-- **Proximity Hysteresis**: Different enter (150px) and exit (170px) radii to prevent connection flickering at boundary
-- **In-Memory State**: Game state is kept in-memory for sub-16ms responses; periodic MongoDB sync for persistence
-- **Position Interpolation**: Remote players use linear interpolation (lerp) to smooth 20Hz updates to 60fps rendering
-- **Server-Side Verification**: Proximity claims are verified server-side to prevent spoofing
-- **Deterministic Room IDs**: Chat rooms between two users always use the same ID regardless of who connects first
+- Client: `http://localhost:5173`
+- Server: `http://localhost:3001`
 
-## 📝 License
+## How It Works
+
+1. A user joins with a username.
+2. The server registers the user and assigns a spawn position.
+3. The client renders the local player and all current remote players.
+4. Movement updates are broadcast with Socket.IO.
+5. Proximity detection runs on the client, and the server verifies proximity before creating a chat room.
+6. When users move apart, the room is torn down and the chat panel disappears.
+
+## Backend Notes
+
+Current backend behavior:
+
+- Online user state is stored in memory for fast real-time updates.
+- Message persistence is attempted only when MongoDB is connected.
+- If MongoDB is unavailable, the app still runs in memory-only mode.
+
+This means the core assignment flow works without MongoDB, but durable user/session persistence is intentionally limited in the current version.
+
+## API Endpoints
+
+- `GET /api/health` returns health information
+- `GET /api/stats` returns current online users
+
+## Demo Checklist
+
+Use this flow for the submission video:
+
+1. Open two browser windows
+2. Join with two usernames
+3. Show both users visible in the cosmos
+4. Move one user toward the other
+5. Show the active connection and chat panel appearing
+6. Exchange messages
+7. Move apart
+8. Show chat disconnect and active connection count dropping
+
+## Known Limitations
+
+- Core runtime state is in memory, not fully persisted to MongoDB
+- Chat history is not reloaded from MongoDB into the UI
+- The project should be manually tested with multiple browser windows before recording the demo
+
+## Assignment Planning
+
+Detailed implementation and gap analysis is available in [ASSIGNMENT_PLAN.md](./ASSIGNMENT_PLAN.md).
+
+## License
 
 MIT

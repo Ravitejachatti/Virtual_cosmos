@@ -17,9 +17,7 @@ export default function App() {
     setOnlineCount(response.onlineCount);
 
     // Set existing remote players
-    if (response.users && response.users.length > 0) {
-      setRemotePlayers(response.users);
-    }
+    setRemotePlayers(response.users || []);
   };
 
   return (

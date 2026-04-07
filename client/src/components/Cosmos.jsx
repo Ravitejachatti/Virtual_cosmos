@@ -17,6 +17,10 @@ export default function Cosmos() {
 
   const localUser = useGameStore((s) => s.localUser);
   const localUserId = localUser?.id;
+  const isConnected = useGameStore((s) => s.isConnected);
+  const onlineCount = useGameStore((s) => s.onlineCount);
+  const activeConnectionsCount = useGameStore((s) => s.connectedUsers.size);
+  const activeRoomsCount = useChatStore((s) => s.rooms.size);
 
   // Initialize engine and socket listeners
   useEffect(() => {
@@ -44,6 +48,7 @@ export default function Cosmos() {
       updateRemotePlayer,
       removeRemotePlayer,
       setOnlineCount,
+      setConnected,
       addConnectedUser,
       removeConnectedUser,
       addNotification,
@@ -153,6 +158,26 @@ export default function Cosmos() {
       setOnlineCount(count);
     };
 
+    const handleSocketConnect = () => {
+      if (!isActive) return;
+      setConnected(true);
+    };
+
+    const handleSocketDisconnect = (reason) => {
+      if (!isActive) return;
+      setConnected(false);
+      addNotification({
+        message: `Realtime connection lost${reason ? `: ${reason}` : ''}`,
+        type: 'warning',
+        icon: '📡',
+      });
+    };
+
+    const handleSocketConnectError = () => {
+      if (!isActive) return;
+      setConnected(false);
+    };
+
     const handleChatConnected = (data) => {
       if (!isActive) return;
       addRoom(data.roomId, data.partner);
@@ -178,6 +203,9 @@ export default function Cosmos() {
     socket.on('user-moved', handleMoved);
     socket.on('user-left', handleLeft);
     socket.on('online-count', handleOnlineCount);
+    socket.on('connect', handleSocketConnect);
+    socket.on('disconnect', handleSocketDisconnect);
+    socket.on('connect_error', handleSocketConnectError);
     socket.on('chat-connected', handleChatConnected);
     socket.on('chat-disconnected', handleChatDisconnected);
     socket.on('chat-message', handleChatMessage);
@@ -189,6 +217,9 @@ export default function Cosmos() {
       socket.off('user-moved', handleMoved);
       socket.off('user-left', handleLeft);
       socket.off('online-count', handleOnlineCount);
+      socket.off('connect', handleSocketConnect);
+      socket.off('disconnect', handleSocketDisconnect);
+      socket.off('connect_error', handleSocketConnectError);
       socket.off('chat-connected', handleChatConnected);
       socket.off('chat-disconnected', handleChatDisconnected);
       socket.off('chat-message', handleChatMessage);
@@ -274,6 +305,52 @@ export default function Cosmos() {
         <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{localUser?.username}</div>
         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
           ({Math.round(localUser?.position?.x || 0)}, {Math.round(localUser?.position?.y || 0)})
+        </div>
+      </div>
+
+      <div style={{
+        position: 'absolute',
+        top: '16px',
+        right: '16px',
+        zIndex: 15,
+        display: 'flex',
+        gap: '10px',
+        flexWrap: 'wrap',
+        justifyContent: 'flex-end',
+        maxWidth: 'min(480px, calc(100vw - 32px))',
+      }}>
+        <div className="glass" style={{
+          padding: '10px 14px',
+          borderRadius: 'var(--radius-md)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          color: isConnected ? 'var(--accent-green)' : '#ff8a80',
+        }}>
+          <span style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: isConnected ? 'var(--accent-green)' : '#ff5252',
+            boxShadow: `0 0 8px ${isConnected ? 'var(--accent-green)' : '#ff5252'}`,
+          }} />
+          <span style={{ fontSize: '0.76rem', fontWeight: 600 }}>
+            {isConnected ? 'Realtime connected' : 'Realtime offline'}
+          </span>
+        </div>
+
+        <div className="glass" style={{
+          padding: '10px 14px',
+          borderRadius: 'var(--radius-md)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '14px',
+          color: 'var(--text-secondary)',
+          fontSize: '0.76rem',
+        }}>
+          <span>{onlineCount} online</span>
+          <span>{activeConnectionsCount} active links</span>
+          <span>{activeRoomsCount} chat room{activeRoomsCount === 1 ? '' : 's'}</span>
         </div>
       </div>
 

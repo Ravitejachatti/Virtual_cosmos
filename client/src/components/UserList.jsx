@@ -12,11 +12,17 @@ export default function UserList() {
   // Sort by distance to local player
   const sortedPlayers = localUser
     ? [...players].sort((a, b) => {
+        const aConnected = connectedUsers.has(a.id);
+        const bConnected = connectedUsers.has(b.id);
+        if (aConnected !== bConnected) {
+          return aConnected ? -1 : 1;
+        }
         const distA = distance(localUser.position.x, localUser.position.y, a.position.x, a.position.y);
         const distB = distance(localUser.position.x, localUser.position.y, b.position.x, b.position.y);
         return distA - distB;
       })
     : players;
+  const activeConnectionsCount = connectedUsers.size;
 
   return (
     <div className="user-list glass" style={{
@@ -52,6 +58,40 @@ export default function UserList() {
         }}>
           {onlineCount}
         </span>
+      </div>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: '8px',
+        marginBottom: '12px',
+      }}>
+        <div style={{
+          padding: '8px 10px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'rgba(0,230,118,0.08)',
+          border: '1px solid rgba(0,230,118,0.14)',
+        }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
+            ACTIVE LINKS
+          </div>
+          <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--accent-green)' }}>
+            {activeConnectionsCount}
+          </div>
+        </div>
+        <div style={{
+          padding: '8px 10px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'rgba(0,210,255,0.08)',
+          border: '1px solid rgba(0,210,255,0.14)',
+        }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
+            NEARBY USERS
+          </div>
+          <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--accent-cyan)' }}>
+            {sortedPlayers.length}
+          </div>
+        </div>
       </div>
 
       {/* Local user */}
@@ -121,7 +161,7 @@ export default function UserList() {
                 fontSize: '0.7rem',
                 color: isConnected ? 'var(--accent-green)' : 'var(--text-muted)',
               }}>
-                {isConnected ? '● Connected' : `${dist}px away`}
+                {isConnected ? '● In active chat radius' : `${dist}px away`}
               </div>
             </div>
           </div>
