@@ -7,7 +7,7 @@ const MINIMAP_HEIGHT = Math.round(MINIMAP_WIDTH * (WORLD_HEIGHT / WORLD_WIDTH));
 const SCALE_X = MINIMAP_WIDTH / WORLD_WIDTH;
 const SCALE_Y = MINIMAP_HEIGHT / WORLD_HEIGHT;
 
-export default function MiniMap() {
+export default function MiniMap({ onOpen }) {
   const localUser = useGameStore((s) => s.localUser);
   const remotePlayers = useGameStore((s) => s.remotePlayers);
   const connectedUsers = useGameStore((s) => s.connectedUsers);
@@ -19,7 +19,14 @@ export default function MiniMap() {
     <div className="minimap glass" style={{
       width: MINIMAP_WIDTH,
       height: MINIMAP_HEIGHT,
-    }} id="minimap">
+      cursor: 'pointer',
+    }} id="minimap" onClick={onOpen} role="button" tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen?.();
+        }
+      }}>
       {/* World background */}
       <div style={{
         position: 'absolute',
@@ -64,6 +71,7 @@ export default function MiniMap() {
       {SPACE_LOCATIONS.map((location) => (
         <div
           key={location.id}
+          className="minimap-location"
           style={{
             position: 'absolute',
             left: `${location.x * SCALE_X}px`,
@@ -77,11 +85,26 @@ export default function MiniMap() {
           }}
         >
           <div style={{
-            width: '7px',
-            height: '7px',
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: '5px',
+            height: '5px',
             borderRadius: '50%',
+            transform: 'translate(-50%, -50%)',
             background: `#${location.color.toString(16).padStart(6, '0')}`,
             boxShadow: `0 0 8px #${location.color.toString(16).padStart(6, '0')}`,
+            border: '1px solid rgba(255,255,255,0.55)',
+          }} />
+          <div style={{
+            width: '7px',
+            height: '7px',
+            marginTop: '-1px',
+            borderRadius: '2px',
+            background: 'rgba(5, 5, 16, 0.9)',
+            border: `1px solid #${location.color.toString(16).padStart(6, '0')}88`,
+            transform: 'rotate(45deg)',
+            opacity: 0.95,
           }} />
         </div>
       ))}
@@ -140,11 +163,25 @@ export default function MiniMap() {
         position: 'absolute',
         bottom: '4px',
         right: '6px',
-        fontSize: '0.6rem',
-        color: 'var(--text-muted)',
-        opacity: 0.6,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        gap: '2px',
       }}>
-        MAP
+        <div style={{
+          fontSize: '0.6rem',
+          color: 'var(--text-muted)',
+          opacity: 0.6,
+        }}>
+          MAP
+        </div>
+        <div style={{
+          fontSize: '0.5rem',
+          color: 'var(--accent-cyan)',
+          opacity: 0.8,
+        }}>
+          Click to expand
+        </div>
       </div>
     </div>
   );

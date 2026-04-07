@@ -1,302 +1,245 @@
-# Virtual Cosmos Assignment Gap Analysis and Implementation Plan
+# Virtual Cosmos Assignment Plan
 
 ## Purpose
-This document compares the current `virtual-cosmos` project against the assignment requirements and lists what still needs to be implemented, improved, or packaged to fully satisfy the submission.
 
-## Current Status Summary
-The project already covers a large part of the assignment:
+This document now reflects the **current implemented state** of the project and the **remaining final work** needed before submission.
 
-- 2D canvas-based world using PixiJS
-- Keyboard movement with WASD / arrow keys
-- Real-time multiplayer position sync with Socket.IO
-- Proximity-based connect / disconnect logic
-- Auto-created chat rooms based on proximity
-- Messaging UI that only appears when a room is active
-- Basic backend state management for users and rooms
-- A README and runnable monorepo structure
+It is no longer only a gap analysis. It is the active project status + final action plan.
 
-The main remaining work is not the basic idea. The remaining work is making the implementation assignment-ready, stable, demonstrable, and accurately documented.
+## Project Status
 
-## Requirement-by-Requirement Review
+The project now implements the main assignment requirements and several improvements beyond the initial baseline.
 
-### 1. User Movement
-Status: Mostly complete
+### Implemented Core Features
 
-Already present:
-- PixiJS world rendering
-- Local player rendering
-- Keyboard movement
-- Camera follow behavior
+- 2D PixiJS world rendering
+- Keyboard movement with `WASD` and arrow keys
+- Realtime multiplayer user sync
+- Proximity detection with connect/disconnect behavior
+- Automatic chat room creation based on distance
+- Chat UI that appears only while users are in range
+- Persistent MongoDB-backed user tracking
+- Avatar-based explorer rendering
+- Message persistence with chat history restoration for the same user pair
+- Named universe locations with world rendering
+- Click-to-open full universe map overlay
+- Status indicators, online counts, active links, and notifications
 
-Remaining work:
-- Do a final pass on movement smoothness and bounds behavior
-- Verify movement works after long sessions and repeated joins/leaves
-- Add a simple on-screen loading / error state for engine failures
+## Assignment Requirement Status
 
-Notes:
-- Recent fixes improved the blank-screen issue caused by remounting on movement, but this still needs browser-level validation.
+## 1. User Movement
+Status: Implemented
 
-### 2. Real-Time Multiplayer
-Status: Complete at core level, needs validation hardening
+What is done:
+- local player movement
+- keyboard controls
+- world bounds
+- camera follow
+- visual world rendering
 
-Already present:
-- Multiple users are visible
-- Join / leave events are broadcast
-- Position updates are synced via sockets
-- Remote player interpolation is implemented
+Remaining verification:
+- repeated long-session movement testing
+- final multi-browser regression testing
 
-Remaining work:
-- Verify behavior with 2 to 4 simultaneous users
-- Confirm reconnection behavior after refresh or temporary disconnect
-- Add a short test checklist for multiplayer validation
+## 2. Realtime Multiplayer
+Status: Implemented
 
-### 3. Proximity Detection
-Status: Complete at core level
+What is done:
+- multiple users visible
+- join/leave synchronization
+- remote position updates
+- interpolation for remote movement
 
-Already present:
-- Distance-based proximity detection
-- Hysteresis with separate enter/exit radii
-- Server-side verification before chat connect
+Remaining verification:
+- test with 2 to 4 simultaneous users
+- verify reconnect behavior after refresh
 
-Remaining work:
-- Validate edge cases when users hover near the radius boundary
-- Verify duplicate room creation never happens under rapid movement
-- Confirm disconnect always fires when one user leaves the tab or disconnects
+## 3. Proximity Detection
+Status: Implemented
 
-### 4. Chat System
-Status: Mostly complete
+What is done:
+- client-side proximity detection
+- server-side verification
+- enter/exit hysteresis
+- chat activation tied to proximity
 
-Already present:
-- Auto-connect when near another user
-- Auto-disconnect when moving away
-- Room-based Socket.IO messaging
-- Chat panel only appears when a room exists
+Remaining verification:
+- edge-of-radius behavior
+- no duplicate room creation under rapid movement
 
-Remaining work:
-- Decide whether chat history persistence is part of the intended submission
-- If yes, expose persisted history on reconnect or room rejoin
-- Add explicit empty/error states for message delivery failures
-- Validate concurrent messaging from both users
+## 4. Chat System
+Status: Implemented with persistence support
 
-Notes:
-- Messages can be stored in MongoDB when DB is connected, but message history is not yet reloaded into the UI.
+What is done:
+- auto connect on proximity
+- auto disconnect on separation
+- room-based messaging
+- chat panel only during active room
+- persisted message storage
+- restored previous messages for the same user pair when MongoDB is available
 
-### 5. UI/UX
-Status: Good baseline, needs assignment polish
+Remaining verification:
+- confirm restored history appears correctly after reconnect
+- confirm no duplicate messages during restore + live messaging
 
-Already present:
-- Clean landing page
-- Visual player rendering
-- Mini-map
-- User list
-- Chat panel
-- Connection notifications
+## 5. UI / UX
+Status: Implemented
 
-Remaining work:
-- Add a clearer "connected users" section or badge if you want the assignment evaluator to immediately notice active connections
-- Add a small connection-status indicator for socket / backend health
-- Validate mobile or narrow-screen behavior if you want stronger presentation quality
-- Polish empty states and transitions for first-time use
+What is done:
+- landing screen
+- avatars
+- user list
+- minimap
+- full-screen map overlay
+- notifications
+- socket/backend status indicators
+- active links and active room counts
+- named location display in status bar
 
-## Backend Requirement Review
+Remaining polish:
+- optional visual refinements after final manual testing
 
-### Track userId
-Status: Complete
+## Backend Plan Status
 
-### Track position (x, y)
-Status: Complete in memory
+## User Persistence
+Status: Implemented
 
-### Track active connections
-Status: Complete in memory for current runtime session
+What is now done:
+- MongoDB-backed user records
+- stable identity by username
+- stored avatar profile
+- stored last position
+- online/offline persistence fields
 
-### Use Socket.IO for real-time position, connect/disconnect, chat
-Status: Complete
+## Position Tracking
+Status: Implemented
 
-### MongoDB storage
-Status: Partially complete
+What is done:
+- in-memory live runtime position
+- throttled persistence to MongoDB
 
-What exists:
-- Mongoose models for `User`, `Message`, and `ChatRoom`
-- DB connection fallback logic
-- Message persistence when MongoDB is connected
+## Active Connections
+Status: Implemented
 
-What is missing:
-- User records are not actually persisted or updated in MongoDB during join/move/disconnect
-- Chat rooms are not persisted / reopened in a meaningful way
-- Session storage is mostly in-memory, not durable
+What is done:
+- runtime active chat/proximity tracking
+- UI reflects current active links and rooms
 
-Assignment impact:
-- The assignment lists MongoDB in the recommended stack, not necessarily as a strict must-have.
-- If you keep MongoDB optional, explain clearly in README that runtime state is intentionally in-memory for responsiveness and MongoDB is currently used only for optional message persistence.
-- If you want stronger backend credibility, add real persistence for users and room lifecycle.
+## Message Persistence
+Status: Implemented
 
-## Major Gaps to Close Before Submission
+What is done:
+- messages stored in MongoDB
+- room history can be fetched
+- history restored when the same pair reconnects
 
-### Gap 1: Stability and QA
-Why it matters:
-- The assignment will be judged from the demo experience.
-- Any blank-screen, disconnect-on-move, or room sync bug will hurt the evaluation more than missing a bonus feature.
+## Universe Map Plan Status
 
-Work needed:
-- Manual QA with at least 2 browser windows
-- Test movement, connect, disconnect, send message, disconnect user, refresh user
-- Record a bug checklist and close all blockers before demo recording
+## Named Locations
+Status: Implemented
 
-### Gap 2: Accurate README
-Why it matters:
-- The current README overstates some pieces and understates some limitations.
+What is done:
+- fixed set of named places
+- place descriptions/taglines
+- world rendering of locations
+- current location detection
 
-Current inaccuracies to fix:
-- README says `React 18`, but the project is on React 19
-- README suggests Mongo-backed persistence more strongly than the implementation currently provides
-- README should mention any known assumptions such as local-only username uniqueness and in-memory runtime state
+## Map UX
+Status: Implemented
 
-Work needed:
-- Update stack versions
-- Add architecture notes that match the real implementation
-- Add troubleshooting steps
-- Add environment setup and Mongo optionality clearly
+What is done:
+- simplified minimap in the bottom-left corner
+- click-to-expand full map overlay
+- location names and descriptions shown in the full map
 
-### Gap 3: Submission Packaging
-Why it matters:
-- The assignment explicitly requires a GitHub repo and a demo video.
+Remaining verification:
+- confirm full map readability on smaller screens
 
-Work needed:
-- Clean repo structure
-- Final README
-- Demo script
-- Demo video recording
-- Optional screenshots / GIFs for the repo
+## What Changed Since the Original Plan
 
-### Gap 4: Backend Persistence Depth
-Why it matters:
-- If the evaluator expects MongoDB to be meaningfully used, the current implementation is only partial.
+The following items from the older plan have now been completed:
 
-Two options:
+- visible socket connection state
+- explicit engine init loading/error state
+- clearer active connection display
+- MongoDB-backed user persistence
+- chat history restoration
+- avatar-based users instead of simple circle/dot identity
+- named location map system
 
-Option A: Keep in-memory runtime as the primary design
-- Explain this as a real-time optimization
-- Keep MongoDB optional for message persistence only
-- Document tradeoffs clearly
+## Remaining Final Work Before Submission
 
-Option B: Deepen MongoDB support
-- Persist user join state
-- Update user position snapshots periodically
-- Persist chat room lifecycle
-- Restore some state on reconnect where appropriate
+The biggest remaining work is now mostly validation and packaging.
 
-Recommended path:
-- For this assignment, Option A is enough if documented honestly.
-- Only choose Option B if you have time after stabilizing and polishing the core flow.
-
-## Recommended Implementation Plan
-
-## Phase 1: Stabilize the Core Experience
-Goal: Ensure the assignment demo never breaks
+## Phase 1: Final Runtime QA
+Goal: Confirm the current implementation is stable in live use
 
 Tasks:
-- Re-test join flow, movement, and disconnect behavior
-- Validate there is no white-screen or blank-screen issue after keyboard input
-- Validate socket disconnect / reconnect behavior
-- Confirm user leave notifications and room cleanup work correctly
+- run the full local [TEST_PLAN.md](./TEST_PLAN.md)
+- validate with MongoDB running
+- validate two-user history restoration
+- validate minimap and full map interactions
+- validate no white-screen / blank-screen regressions remain
 
 Definition of done:
-- Two users can join, move, connect, chat, disconnect, and leave without runtime errors
+- all major manual tests pass cleanly
 
-## Phase 2: Close Functional Gaps
-Goal: Strengthen assignment coverage and evaluator confidence
+## Phase 2: Submission Readiness
+Goal: Prepare the project for evaluation
 
 Tasks:
-- Add a visible socket connection status indicator
-- Add explicit engine init error UI if Pixi fails
-- Add a clearer active-connections display in the UI
-- Decide whether to support chat history reload from MongoDB
+- confirm README is accurate
+- confirm assignment docs are up to date
+- confirm `.gitignore` and repo cleanliness
+- record demo video
 
 Definition of done:
-- The evaluator can immediately understand who is online, who is connected, and when chat is active
+- reviewer can clone, run, and understand the project quickly
 
-## Phase 3: Improve Backend Story
-Goal: Make the architecture explanation stronger
+## Phase 3: Optional Improvements
+Goal: Nice-to-have additions after the required work is stable
 
-Tasks:
-- Choose and document persistence strategy
-- If staying in-memory, update README to say so clearly
-- If extending Mongo usage, implement persistence for user/session metadata
+Possible tasks:
+- dynamic place interactions
+- richer map filtering
+- automated tests
+- bundle optimization
+- deeper room persistence / analytics
 
-Definition of done:
-- Backend behavior matches the README exactly
+## Recommended Local Test Order
 
-## Phase 4: Prepare Submission Materials
-Goal: Make the repo and demo submission-ready
+1. Start MongoDB
+2. Run `npm run dev`
+3. Join with one user
+4. Verify movement and world rendering
+5. Join with second user
+6. Verify realtime sync
+7. Trigger proximity chat
+8. Exchange messages
+9. Disconnect and reconnect the same pair
+10. Confirm previous messages restore
+11. Open the full map and verify named locations
 
-Tasks:
-- Rewrite README to match final implementation
-- Add setup instructions with exact commands
-- Add environment variable section
-- Add architecture summary
-- Add known limitations and future improvements
-- Record a 2 to 5 minute demo video
+## Final Submission Checklist
 
-Definition of done:
-- A reviewer can clone, run, understand, and evaluate the project quickly
-
-## Suggested README Improvements
-The final README should include:
-
-- Project overview
-- Tech stack with correct versions
-- Why PixiJS + Socket.IO were chosen
-- Setup instructions
-- Environment variables
-- How proximity chat works
-- Architecture diagram or folder explanation
-- Known limitations
-- Demo video link
-
-## Suggested Demo Video Script
-Use this order:
-
-1. Open app in two browser windows
-2. Join with two different usernames
-3. Show both users visible in the world
-4. Move one user close to the other
-5. Show chat panel appear automatically
-6. Exchange messages
-7. Move one user away
-8. Show chat disconnect
-9. Mention any bonus UI features like minimap or notifications
-
-## Prioritized Backlog
-
-### High Priority
-- Re-test and fully stabilize movement + workspace rendering
-- Verify connect/disconnect logic with two users
-- Update README for accuracy
-- Prepare demo video flow
-
-### Medium Priority
-- Add socket / backend health indicator
-- Improve active connection visibility in the UI
-- Add better error states
-
-### Low Priority
-- Persist user and room lifecycle to MongoDB
-- Restore message history from MongoDB
-- Add automated tests
+- README is current
+- assignment plan is current
+- checklist analysis is current
+- test plan is current
+- MongoDB-backed persistence works locally
+- history restoration works locally
+- map overlay works locally
+- demo video is recorded
 
 ## Final Recommendation
-This project is already close to the assignment target from a feature perspective.
-The biggest remaining work is:
 
-- stability
-- accurate documentation
-- better demonstration readiness
-- optional backend persistence clarification
+The project is now in a much stronger state than the original plan assumed.
 
-If time is limited, focus on these in order:
+At this point, the focus should be:
 
-1. Stabilize runtime behavior completely
-2. Validate the full 2-user interaction flow
-3. Fix the README so it reflects reality
-4. Record a polished demo video
-5. Only then add extra persistence or bonus features
+1. careful local multiplayer testing
+2. careful MongoDB-backed history testing
+3. clean demo recording
+4. final repo cleanup
+
+Functionally, the project has moved from “feature implementation” into “submission hardening.”

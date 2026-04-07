@@ -7,6 +7,7 @@ import ChatPanel from './ChatPanel';
 import UserList from './UserList';
 import MiniMap from './MiniMap';
 import Notification from './Notification';
+import FullMapOverlay from './FullMapOverlay';
 import { getCurrentLocation } from '../utils/spaceLocations.js';
 
 export default function Cosmos() {
@@ -15,6 +16,7 @@ export default function Cosmos() {
   const socketRef = useRef(null);
   const [socketInstance] = useState(() => getSocket());
   const [engineStatus, setEngineStatus] = useState('loading');
+  const [isMapOpen, setIsMapOpen] = useState(false);
 
   const localUser = useGameStore((s) => s.localUser);
   const localUserId = localUser?.id;
@@ -388,11 +390,12 @@ export default function Cosmos() {
       </div>
 
       <UserList />
-      <MiniMap />
+      <MiniMap onOpen={() => setIsMapOpen(true)} />
       <Notification />
       {socketInstance && (
         <ChatPanel localUserId={localUser?.id} socket={socketInstance} />
       )}
+      {isMapOpen && <FullMapOverlay onClose={() => setIsMapOpen(false)} />}
     </div>
   );
 }
